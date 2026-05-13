@@ -5,9 +5,11 @@ namespace App\Providers;
 use App\Services\Sfx\Interfaces\SfxCatalogManifestGeneratorInterface;
 use App\Services\Sfx\Interfaces\SfxCatalogManifestItemBuilderInterface;
 use App\Services\Sfx\Interfaces\SfxManifestGeneratorInterface;
+use App\Services\Sfx\Interfaces\SfxManifestUploaderInterface;
 use App\Services\Sfx\SfxCatalogManifestGenerator;
 use App\Services\Sfx\SfxCatalogManifestItemBuilder;
 use App\Services\Sfx\SfxManifestGenerator;
+use App\Services\Sfx\SfxManifestUploader;
 use App\Services\Storage\Interfaces\StorageHealthCheckerInterface;
 use App\Services\Storage\R2StorageHealthChecker;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SfxCatalogManifestGeneratorInterface::class, SfxCatalogManifestGenerator::class);
         $this->app->bind(SfxCatalogManifestItemBuilderInterface::class, SfxCatalogManifestItemBuilder::class);
         $this->app->bind(SfxManifestGeneratorInterface::class, SfxManifestGenerator::class);
+        $this->app->bind(SfxManifestUploaderInterface::class, SfxManifestUploader::class);
     }
 
     /**
