@@ -1,0 +1,32 @@
+# Dependencies
+vendor/
+node_modules/
+
+# Laravel runtime/generated
+storage/
+bootstrap/cache/
+
+# Frontend build
+public/build/
+public/hot
+public/storage/
+
+# Git/editor
+.git/
+.idea/
+.vscode/
+
+# Test/cache output
+coverage/
+.phpunit.cache/
+.phpunit.result.cache
+
+# Environment/secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log
+yarn-error.log
