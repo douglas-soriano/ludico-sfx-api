@@ -22,6 +22,14 @@ jobs:
 
             cd ${{ secrets.APP_PATH }}
 
+            git config --global --add safe.directory "$APP_PATH"
+
+            cleanup() {
+              php artisan up || true
+            }
+
+            trap cleanup EXIT
+
             php artisan down || true
 
             git fetch origin main
