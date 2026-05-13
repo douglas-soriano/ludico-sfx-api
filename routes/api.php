@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Health\StorageHealthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', function () {
@@ -10,3 +11,4 @@ Route::get('/health', function () {
     ]);
 });
 
+Route::get('/storage/health', StorageHealthController::class);
