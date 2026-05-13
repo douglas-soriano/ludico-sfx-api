@@ -9,3 +9,4 @@ Route::get('/health', function () {
         'timestamp' => now()->toISOString(),
     ]);
 });
+
