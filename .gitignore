@@ -25,3 +25,14 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+bootstrap/cache/
+.git/
+coverage/
+npm-debug.log
+yarn-error.log
+
+# Graphify
+graphify-out/
+.graphify_*
+cost.json
