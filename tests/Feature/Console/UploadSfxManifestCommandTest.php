@@ -12,6 +12,8 @@ class UploadSfxManifestCommandTest extends TestCase
 
     private string $manifestPath;
 
+    private string $missingInputPath;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -21,6 +23,7 @@ class UploadSfxManifestCommandTest extends TestCase
         $basePath = storage_path('framework/testing/sfx-upload-manifest-'.uniqid());
         $this->libraryRoot = $basePath.'/library';
         $this->manifestPath = $basePath.'/manifest.json';
+        $this->missingInputPath = $basePath.'/missing.json';
 
         File::makeDirectory($this->libraryRoot, 0755, true);
     }
@@ -208,6 +211,67 @@ class UploadSfxManifestCommandTest extends TestCase
         Storage::disk('r2')->assertExists('previews/ogg/sfx_one.ogg');
     }
 
+    public function test_uploads_only_objects_listed_in_missing_input(): void
+    {
+        $this->writeFile('originals/sfx_one.wav', 'original one');
+        $this->writeFile('originals/sfx_two.wav', 'original two');
+        $this->writeFile('previews/mp3/sfx_one.mp3', 'mp3 one');
+        $this->writeFile('previews/ogg/sfx_one.ogg', 'ogg one');
+        $this->writeManifest([
+            $this->item('sfx_one'),
+            $this->item('sfx_two'),
+        ]);
+        $this->writeMissingInput([
+            [
+                'external_id' => 'sfx_one',
+                'type' => 'original',
+                'storage_key' => 'originals/wav/sfx_one.wav',
+            ],
+        ]);
+
+        $this->artisan('sfx:upload-manifest', [
+            'manifest' => $this->manifestPath,
+            '--library-root' => $this->libraryRoot,
+            '--missing-input' => $this->missingInputPath,
+        ])->assertSuccessful();
+
+        Storage::disk('r2')->assertExists('originals/wav/sfx_one.wav');
+        Storage::disk('r2')->assertMissing('originals/wav/sfx_two.wav');
+        Storage::disk('r2')->assertMissing('previews/mp3/sfx_one.mp3');
+        Storage::disk('r2')->assertMissing('previews/ogg/sfx_one.ogg');
+    }
+
+    public function test_missing_input_still_respects_only_option(): void
+    {
+        $this->writeFile('originals/sfx_one.wav', 'original one');
+        $this->writeFile('previews/mp3/sfx_one.mp3', 'mp3 one');
+        $this->writeManifest([
+            $this->item('sfx_one'),
+        ]);
+        $this->writeMissingInput([
+            [
+                'external_id' => 'sfx_one',
+                'type' => 'original',
+                'storage_key' => 'originals/wav/sfx_one.wav',
+            ],
+            [
+                'external_id' => 'sfx_one',
+                'type' => 'preview_mp3',
+                'storage_key' => 'previews/mp3/sfx_one.mp3',
+            ],
+        ]);
+
+        $this->artisan('sfx:upload-manifest', [
+            'manifest' => $this->manifestPath,
+            '--library-root' => $this->libraryRoot,
+            '--only' => 'originals',
+            '--missing-input' => $this->missingInputPath,
+        ])->assertSuccessful();
+
+        Storage::disk('r2')->assertExists('originals/wav/sfx_one.wav');
+        Storage::disk('r2')->assertMissing('previews/mp3/sfx_one.mp3');
+    }
+
     private function writeFile(string $relativePath, string $contents): void
     {
         $path = $this->libraryRoot.'/'.$relativePath;
@@ -227,6 +291,21 @@ class UploadSfxManifestCommandTest extends TestCase
             'library_root' => $this->libraryRoot,
             'total' => count($items),
             'items' => $items,
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
+     * @param  array<int, array<string, string>>  $missing
+     */
+    private function writeMissingInput(array $missing): void
+    {
+        File::put($this->missingInputPath, json_encode([
+            'generated_at' => '2026-05-14T15:11:06+00:00',
+            'manifest' => $this->manifestPath,
+            'summary' => [
+                'objects_missing' => count($missing),
+            ],
+            'missing' => $missing,
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     }
 

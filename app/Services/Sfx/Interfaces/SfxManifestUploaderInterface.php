@@ -16,6 +16,7 @@ interface SfxManifestUploaderInterface
         string $only = 'all',
         bool $dryRun = false,
         bool $force = false,
+        ?string $missingInputPath = null,
         ?callable $onItemProcessed = null,
     ): SfxManifestUploadResult;
 }
