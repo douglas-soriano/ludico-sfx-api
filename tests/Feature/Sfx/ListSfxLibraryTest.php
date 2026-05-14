@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Feature\Sfx;
+
+class ListSfxLibraryTest extends SfxTestCase
+{
+    public function test_requires_token(): void
+    {
+        $this->app['auth']->guard('sanctum')->forgetUser();
+
+        $this->getJson('/api/sfx/library')
+            ->assertUnauthorized();
+    }
+
+    public function test_returns_paginated_library_items(): void
+    {
+        $this->createAsset('sfx_one');
+        $this->createAsset('sfx_two');
+
+        $this->getJson('/api/sfx/library?per_page=1')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', 'sfx_one')
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('meta.per_page', 1)
+            ->assertJsonPath('meta.current_page', 1)
+            ->assertJsonCount(1, 'data');
+    }
+
+    public function test_searches_by_q(): void
+    {
+        $this->createAsset('sfx_rain', [
+            'title_pt' => 'Chuva forte no telhado',
+            'description_pt' => 'Ambiente externo',
+        ]);
+        $this->createAsset('sfx_door', [
+            'title_pt' => 'Porta abrindo',
+            'description_pt' => 'Interior silencioso',
+        ]);
+
+        $this->getJson('/api/sfx/library?q=chuva')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', 'sfx_rain');
+    }
+
+    public function test_filters_by_category(): void
+    {
+        $this->createAsset('sfx_city', ['canonical_category' => 'ambience']);
+        $this->createAsset('sfx_spell', ['canonical_category' => 'magic']);
+
+        $this->getJson('/api/sfx/library?category=magic')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', 'sfx_spell');
+    }
+
+    public function test_filters_by_mood(): void
+    {
+        $this->createAsset('sfx_calm', ['mood' => 'calmo']);
+        $this->createAsset('sfx_tense', ['mood' => 'tenso']);
+
+        $this->getJson('/api/sfx/library?mood=tenso')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', 'sfx_tense');
+    }
+
+    public function test_filters_by_audio_type(): void
+    {
+        $this->createAsset('sfx_ambience', ['audio_type' => 'ambience']);
+        $this->createAsset('sfx_impact', ['audio_type' => 'sfx']);
+
+        $this->getJson('/api/sfx/library?audio_type=sfx')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', 'sfx_impact');
+    }
+
+    public function test_per_page_accepts_maximum_limit(): void
+    {
+        $this->createAsset('sfx_one');
+
+        $this->getJson('/api/sfx/library?per_page=100')
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', 100);
+    }
+
+    public function test_per_page_rejects_values_above_maximum_limit(): void
+    {
+        $this->getJson('/api/sfx/library?per_page=101')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['per_page']);
+    }
+
+    public function test_response_includes_temporary_preview_and_waveform_urls(): void
+    {
+        $this->createAsset('sfx_one');
+
+        $response = $this->getJson('/api/sfx/library')
+            ->assertOk();
+
+        $this->assertStringContainsString('previews/mp3/sfx_one.mp3?expiration=', $response->json('data.0.preview_mp3_url'));
+        $this->assertStringContainsString('previews/ogg/sfx_one.ogg?expiration=', $response->json('data.0.preview_ogg_url'));
+        $this->assertStringContainsString('waveforms/sfx_one.json?expiration=', $response->json('data.0.waveform_json_url'));
+    }
+
+    public function test_empty_storage_keys_return_null_urls(): void
+    {
+        $this->createAsset('sfx_one', [
+            'preview_mp3_storage_key' => null,
+            'preview_ogg_storage_key' => '',
+            'waveform_storage_key' => null,
+        ]);
+
+        $this->getJson('/api/sfx/library')
+            ->assertOk()
+            ->assertJsonPath('data.0.preview_mp3_url', null)
+            ->assertJsonPath('data.0.preview_ogg_url', null)
+            ->assertJsonPath('data.0.waveform_json_url', null);
+    }
+
+    public function test_uses_external_id_as_public_id_and_does_not_expose_original_url(): void
+    {
+        $this->createAsset('sfx_one');
+
+        $response = $this->getJson('/api/sfx/library')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', 'sfx_one')
+            ->assertJsonMissingPath('data.0.original_url')
+            ->assertJsonMissingPath('data.0.original_download_url')
+            ->assertJsonMissingPath('data.0.original_storage_key');
+
+        $this->assertArrayNotHasKey('original_url', $response->json('data.0'));
+    }
+}
