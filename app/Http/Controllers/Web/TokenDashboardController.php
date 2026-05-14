@@ -42,10 +42,14 @@ class TokenDashboardController extends Controller
 
     public function destroy(Request $request, int $token): RedirectResponse
     {
-        $this->authTokenService->revokeToken(
+        $revoked = $this->authTokenService->revokeToken(
             user: $request->user(),
             tokenId: $token,
         );
+
+        if (! $revoked) {
+            abort(404);
+        }
 
         return redirect()
             ->route('dashboard')
