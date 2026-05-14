@@ -22,7 +22,7 @@ abstract class SfxTestCase extends TestCase
         Storage::fake('r2');
 
         $this->user = User::factory()->create();
-        Sanctum::actingAs($this->user);
+        Sanctum::actingAs($this->user, ['sfx:read']);
     }
 
     /**
