@@ -101,4 +101,17 @@ class ApiTokenTest extends AuthTestCase
             'id' => $token->id,
         ]);
     }
+
+    public function test_throttles_token_management_requests(): void
+    {
+        config()->set('sfx.rate_limits.token_management_per_minute', 1);
+        $user = $this->createUser();
+        Sanctum::actingAs($user, ['tokens:manage']);
+
+        $this->getJson('/api/auth/tokens')
+            ->assertOk();
+
+        $this->getJson('/api/auth/tokens')
+            ->assertTooManyRequests();
+    }
 }

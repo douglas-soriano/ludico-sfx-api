@@ -18,12 +18,15 @@ Route::get('/health', function () {
 
 Route::get('/storage/health', StorageHealthController::class);
 
-Route::post('/auth/login', LoginController::class);
+Route::post('/auth/login', LoginController::class)->middleware('throttle:sfx-login');
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/auth/me', MeController::class);
 
-    Route::middleware('abilities:'.AuthTokenServiceInterface::ABILITY_TOKENS_MANAGE)->group(function (): void {
+    Route::middleware([
+        'abilities:'.AuthTokenServiceInterface::ABILITY_TOKENS_MANAGE,
+        'throttle:sfx-token-management',
+    ])->group(function (): void {
         Route::get('/auth/tokens', [ApiTokenController::class, 'index']);
         Route::post('/auth/tokens', [ApiTokenController::class, 'store']);
         Route::delete('/auth/tokens/{token}', [ApiTokenController::class, 'destroy']);
@@ -33,4 +36,5 @@ Route::middleware('auth:sanctum')->group(function (): void {
 Route::middleware([
     'auth:sanctum',
     'abilities:'.AuthTokenServiceInterface::ABILITY_SFX_READ,
+    'throttle:sfx-library',
 ])->get('/sfx/library', SfxLibraryController::class);

@@ -21,6 +21,7 @@ class ListSfxLibraryRequest extends FormRequest
             'category' => ['nullable', 'string', 'max:255'],
             'mood' => ['nullable', 'string', 'max:255'],
             'audio_type' => ['nullable', 'string', 'max:255'],
+            'search_mode' => ['nullable', 'string', 'in:text,semantic,hybrid'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ];

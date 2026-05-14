@@ -11,6 +11,7 @@ readonly class SfxLibrarySearchData
         public ?string $category,
         public ?string $mood,
         public ?string $audioType,
+        public string $searchMode,
         public int $perPage,
         public int $page,
     ) {}
@@ -22,6 +23,7 @@ readonly class SfxLibrarySearchData
             category: self::nullableString($request->validated('category')),
             mood: self::nullableString($request->validated('mood')),
             audioType: self::nullableString($request->validated('audio_type')),
+            searchMode: (string) ($request->validated('search_mode') ?? 'text'),
             perPage: (int) ($request->validated('per_page') ?? 20),
             page: (int) ($request->validated('page') ?? 1),
         );
