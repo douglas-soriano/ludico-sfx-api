@@ -1,58 +1,134 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Ludico SFX API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A REST API for searching and accessing a sound effects library. Built with Laravel.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Requirements
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.1+
+- PostgreSQL
+- Node.js (for building frontend assets)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate
+npm install && npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Authentication
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+All SFX endpoints require a Bearer token. To get one:
 
-## Code of Conduct
+**POST** `/api/auth/login`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```json
+{
+  "email": "user@example.com",
+  "password": "your-password"
+}
+```
 
-## Security Vulnerabilities
+Response:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```json
+{
+  "token": "your-api-token"
+}
+```
 
-## License
+Use the token in the `Authorization` header for all requests:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+Authorization: Bearer your-api-token
+```
+
+---
+
+## Search Sounds
+
+**GET** `/api/sfx/library`
+
+Returns a paginated list of sound effects. Supports text search, filters, and semantic search.
+
+### Query Parameters
+
+| Parameter     | Type    | Required | Description                                       |
+|---------------|---------|----------|---------------------------------------------------|
+| `q`           | string  | No       | Search term (max 500 characters)                  |
+| `category`    | string  | No       | Filter by category                                |
+| `mood`        | string  | No       | Filter by mood                                    |
+| `audio_type`  | string  | No       | Filter by audio type                              |
+| `search_mode` | string  | No       | `text`, `semantic`, or `hybrid` (default: `text`) |
+| `per_page`    | integer | No       | Results per page, 1–100 (default: 15)             |
+| `page`        | integer | No       | Page number (default: 1)                          |
+
+### Example Request
+
+```
+GET /api/sfx/library?q=rain&mood=calm&search_mode=hybrid&per_page=10
+Authorization: Bearer your-api-token
+```
+
+### Example Response
+
+```json
+{
+  "data": [
+    {
+      "id": "sfx_abc123",
+      "title_pt": "Chuva suave",
+      "description_pt": "Som de chuva leve em ambiente externo.",
+      "canonical_category": "Nature",
+      "subcategory": "Rain",
+      "mood": "calm",
+      "scene_fit": "relaxation, sleep, background",
+      "audio_type": "ambient",
+      "duration_seconds": 30.5,
+      "preview_mp3_url": "https://...",
+      "preview_ogg_url": "https://...",
+      "waveform_json_url": "https://..."
+    }
+  ],
+  "meta": {
+    "total": 42,
+    "per_page": 10,
+    "current_page": 1
+  }
+}
+```
+
+### Notes
+
+- Preview URLs expire after **15 minutes**.
+- The `hybrid` search mode combines keyword and semantic matching for better results.
+- Rate limiting applies to this endpoint.
+
+---
+
+## Other Endpoints
+
+| Method | Path                    | Description           |
+|--------|-------------------------|-----------------------|
+| GET    | `/api/health`           | API health check      |
+| GET    | `/api/auth/me`          | Get current user info |
+| GET    | `/api/auth/tokens`      | List your API tokens  |
+| POST   | `/api/auth/tokens`      | Create a new token    |
+| DELETE | `/api/auth/tokens/{id}` | Revoke a token        |
+
+---
+
+## Running Tests
+
+```bash
+composer test
+```
