@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Auth\AuthTokenService;
+use App\Services\Auth\Interfaces\AuthTokenServiceInterface;
 use App\Services\Sfx\Interfaces\SfxCatalogManifestGeneratorInterface;
 use App\Services\Sfx\Interfaces\SfxCatalogManifestItemBuilderInterface;
 use App\Services\Sfx\Interfaces\SfxLibrarySearchInterface;
@@ -27,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(AuthTokenServiceInterface::class, AuthTokenService::class);
         $this->app->bind(StorageHealthCheckerInterface::class, R2StorageHealthChecker::class);
         $this->app->bind(SfxCatalogManifestGeneratorInterface::class, SfxCatalogManifestGenerator::class);
         $this->app->bind(SfxCatalogManifestItemBuilderInterface::class, SfxCatalogManifestItemBuilder::class);
