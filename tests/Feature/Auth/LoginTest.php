@@ -42,4 +42,20 @@ class LoginTest extends AuthTestCase
 
         $this->assertSame(0, PersonalAccessToken::query()->count());
     }
+
+    public function test_throttles_login_attempts_by_email_and_ip(): void
+    {
+        config()->set('sfx.rate_limits.login_per_minute', 1);
+        $user = $this->createUser();
+
+        $this->postJson('/api/auth/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ])->assertUnauthorized();
+
+        $this->postJson('/api/auth/login', [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ])->assertTooManyRequests();
+    }
 }

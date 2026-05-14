@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
     'duration_seconds',
     'intensity',
     'embedding_text_pt',
+    'embedding_vector',
     'filename',
     'folder',
     'current_category',

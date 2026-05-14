@@ -43,6 +43,28 @@ class ListSfxLibraryTest extends SfxTestCase
             ->assertJsonPath('data.0.id', 'sfx_rain');
     }
 
+    public function test_accepts_semantic_search_mode_with_text_fallback_when_vector_search_is_unavailable(): void
+    {
+        $this->createAsset('sfx_rain', [
+            'title_pt' => 'Chuva forte no telhado',
+        ]);
+        $this->createAsset('sfx_door', [
+            'title_pt' => 'Porta abrindo',
+        ]);
+
+        $this->getJson('/api/sfx/library?q=chuva&search_mode=semantic')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', 'sfx_rain');
+    }
+
+    public function test_rejects_unknown_search_mode(): void
+    {
+        $this->getJson('/api/sfx/library?search_mode=creative')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['search_mode']);
+    }
+
     public function test_filters_by_category(): void
     {
         $this->createAsset('sfx_city', ['canonical_category' => 'ambience']);
@@ -131,5 +153,17 @@ class ListSfxLibraryTest extends SfxTestCase
             ->assertJsonMissingPath('data.0.original_storage_key');
 
         $this->assertArrayNotHasKey('original_url', $response->json('data.0'));
+    }
+
+    public function test_throttles_library_requests(): void
+    {
+        config()->set('sfx.rate_limits.library_per_minute', 1);
+        $this->createAsset('sfx_one');
+
+        $this->getJson('/api/sfx/library')
+            ->assertOk();
+
+        $this->getJson('/api/sfx/library')
+            ->assertTooManyRequests();
     }
 }
