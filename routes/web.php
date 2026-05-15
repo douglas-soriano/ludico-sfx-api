@@ -2,7 +2,15 @@
 
 use App\Http\Controllers\Web\SessionController;
 use App\Http\Controllers\Web\TokenDashboardController;
+use App\Http\Controllers\Sfx\SfxPublicAssetController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/previews/mp3/{path}', [SfxPublicAssetController::class, 'previewMp3'])
+    ->where('path', '.*');
+Route::get('/previews/ogg/{path}', [SfxPublicAssetController::class, 'previewOgg'])
+    ->where('path', '.*');
+Route::get('/waveforms/{path}', [SfxPublicAssetController::class, 'waveform'])
+    ->where('path', '.*');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/', [SessionController::class, 'create'])->name('login');
