@@ -20,6 +20,7 @@ abstract class SfxTestCase extends TestCase
         parent::setUp();
 
         Storage::fake('r2');
+        config()->set('filesystems.disks.r2.url', 'https://sounds.useludico.test');
 
         $this->user = User::factory()->create();
         Sanctum::actingAs($this->user, ['sfx:read']);

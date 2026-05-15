@@ -109,7 +109,7 @@ Authorization: Bearer your-api-token
 
 ### Notes
 
-- Preview URLs expire after **15 minutes**.
+- Preview URLs are permanent URLs under the configured public sounds domain (`R2_PUBLIC_URL`, for example `https://sounds.useludico.com`) and do not expose Cloudflare R2 signed URL parameters.
 - The `hybrid` search mode combines keyword and semantic matching for better results.
 - Rate limiting applies to this endpoint.
 
