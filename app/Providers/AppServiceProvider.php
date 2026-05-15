@@ -14,6 +14,7 @@ use App\Services\Sfx\Interfaces\SfxManifestGeneratorInterface;
 use App\Services\Sfx\Interfaces\SfxManifestImporterInterface;
 use App\Services\Sfx\Interfaces\SfxManifestStorageAuditorInterface;
 use App\Services\Sfx\Interfaces\SfxManifestUploaderInterface;
+use App\Services\Sfx\Interfaces\SfxPublicAssetStreamerInterface;
 use App\Services\Sfx\Interfaces\TextEmbeddingProviderInterface;
 use App\Services\Sfx\NullTextEmbeddingProvider;
 use App\Services\Sfx\OpenAiTextEmbeddingProvider;
@@ -25,6 +26,7 @@ use App\Services\Sfx\SfxManifestGenerator;
 use App\Services\Sfx\SfxManifestImporter;
 use App\Services\Sfx\SfxManifestStorageAuditor;
 use App\Services\Sfx\SfxManifestUploader;
+use App\Services\Sfx\SfxPublicAssetStreamer;
 use App\Services\Storage\Interfaces\StorageHealthCheckerInterface;
 use App\Services\Storage\R2StorageHealthChecker;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -53,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SfxManifestImporterInterface::class, SfxManifestImporter::class);
         $this->app->bind(SfxManifestStorageAuditorInterface::class, SfxManifestStorageAuditor::class);
         $this->app->bind(SfxManifestUploaderInterface::class, SfxManifestUploader::class);
+        $this->app->bind(SfxPublicAssetStreamerInterface::class, SfxPublicAssetStreamer::class);
     }
 
     /**
