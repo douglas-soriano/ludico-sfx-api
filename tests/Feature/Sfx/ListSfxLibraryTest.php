@@ -114,16 +114,29 @@ class ListSfxLibraryTest extends SfxTestCase
             ->assertJsonValidationErrors(['per_page']);
     }
 
-    public function test_response_includes_temporary_preview_and_waveform_urls(): void
+    public function test_response_includes_permanent_preview_and_waveform_urls(): void
     {
         $this->createAsset('sfx_one');
 
         $response = $this->getJson('/api/sfx/library')
             ->assertOk();
 
-        $this->assertStringContainsString('previews/mp3/sfx_one.mp3?expiration=', $response->json('data.0.preview_mp3_url'));
-        $this->assertStringContainsString('previews/ogg/sfx_one.ogg?expiration=', $response->json('data.0.preview_ogg_url'));
-        $this->assertStringContainsString('waveforms/sfx_one.json?expiration=', $response->json('data.0.waveform_json_url'));
+        $urls = [
+            $response->json('data.0.preview_mp3_url'),
+            $response->json('data.0.preview_ogg_url'),
+            $response->json('data.0.waveform_json_url'),
+        ];
+
+        $this->assertSame('https://sounds.useludico.test/previews/mp3/sfx_one.mp3', $urls[0]);
+        $this->assertSame('https://sounds.useludico.test/previews/ogg/sfx_one.ogg', $urls[1]);
+        $this->assertSame('https://sounds.useludico.test/waveforms/sfx_one.json', $urls[2]);
+
+        foreach ($urls as $url) {
+            $this->assertStringNotContainsString('expiration=', $url);
+            $this->assertStringNotContainsString('X-Amz-Expires=', $url);
+            $this->assertStringNotContainsString('X-Amz-Signature=', $url);
+            $this->assertStringNotContainsString('cloudflarestorage.com', $url);
+        }
     }
 
     public function test_empty_storage_keys_return_null_urls(): void
