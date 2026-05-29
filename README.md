@@ -6,8 +6,6 @@ A Laravel API for indexing, storing, and searching a sound-effects library using
 
 This project was built as the sound provider for **Lúdico**, an AI-assisted storytelling platform that transforms books into audiovisual experiences. The SFX API is responsible for making sound assets searchable by meaning, not only by exact keywords.
 
-![Lúdico Usage](docs/assets/ludico-usage-sfx.png)
-
 Learn more about Lúdico [here](https://github.com/douglas-soriano/ludico-ai-app-presentation).
 
 ---
