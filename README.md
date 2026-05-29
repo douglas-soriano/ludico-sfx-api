@@ -40,27 +40,7 @@ The system supports:
 
 ## Architecture
 
-```txt
-CSV catalog + audio files
-        │
-        ▼
-Manifest generation
-        │
-        ▼
-Cloudflare R2 upload
-        │
-        ▼
-PostgreSQL metadata import
-        │
-        ▼
-OpenAI embedding generation
-        │
-        ▼
-pgvector semantic search
-        │
-        ▼
-REST API consumed by Lúdico
-````
+![Architecture](docs/assets/ludico-architecture.png)
 
 ### Main components
 
@@ -97,24 +77,7 @@ The application keeps controllers thin and moves the core behavior into service 
 
 ## AI / Data Pipeline
 
-The sound library is processed offline before being served by the API.
-
-```txt
-1. Generate manifest
-   Validates local files, computes hashes, resolves storage keys.
-
-2. Upload assets
-   Streams originals, previews, and waveform files to Cloudflare R2.
-
-3. Import metadata
-   Upserts asset records into PostgreSQL.
-
-4. Generate embeddings
-   Converts curated sound descriptions into OpenAI embeddings.
-
-5. Search
-   Compares query embeddings against stored asset vectors using pgvector.
-```
+![AI / Data Pipeline](docs/assets/ludico-ai-pipeline.png)
 
 Each sound asset has a curated embedding text field built from metadata such as:
 
