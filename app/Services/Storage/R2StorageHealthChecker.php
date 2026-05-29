@@ -18,8 +18,7 @@ class R2StorageHealthChecker implements StorageHealthCheckerInterface
 
     public function __construct(
         private readonly FilesystemManager $filesystem,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, bool|string|null>

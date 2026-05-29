@@ -79,7 +79,7 @@ class EmbedSfxAssetsCommandTest extends TestCase
              */
             public function __construct(private readonly array $embedding) {}
 
-            public function embed(string $text): ?array
+            public function embed(string $text, int $timeout = 30): ?array
             {
                 return $this->embedding;
             }

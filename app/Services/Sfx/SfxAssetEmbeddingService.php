@@ -50,6 +50,7 @@ class SfxAssetEmbeddingService implements SfxAssetEmbeddingServiceInterface
                 if (! $dryRun) {
                     $asset->forceFill([
                         'embedding_vector' => SfxVector::literal($embedding),
+                        'embedding_text_hash' => hash('sha256', (string) $asset->embedding_text_pt),
                     ])->save();
                 }
 

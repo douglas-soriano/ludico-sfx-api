@@ -11,8 +11,7 @@ class StorageHealthController extends Controller
 {
     public function __construct(
         private readonly StorageHealthCheckerInterface $storageHealthChecker,
-    ) {
-    }
+    ) {}
 
     public function __invoke(): JsonResponse
     {

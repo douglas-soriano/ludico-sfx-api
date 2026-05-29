@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Controllers\Sfx\SfxPublicAssetController;
 use App\Http\Controllers\Web\SessionController;
 use App\Http\Controllers\Web\TokenDashboardController;
-use App\Http\Controllers\Sfx\SfxPublicAssetController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/previews/mp3/{path}', [SfxPublicAssetController::class, 'previewMp3'])

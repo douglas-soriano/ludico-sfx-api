@@ -7,5 +7,5 @@ interface TextEmbeddingProviderInterface
     /**
      * @return array<int, float>|null
      */
-    public function embed(string $text): ?array;
+    public function embed(string $text, int $timeout = 30): ?array;
 }

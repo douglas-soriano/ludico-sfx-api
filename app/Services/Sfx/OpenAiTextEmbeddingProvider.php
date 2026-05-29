@@ -11,7 +11,7 @@ class OpenAiTextEmbeddingProvider implements TextEmbeddingProviderInterface
     /**
      * @return array<int, float>|null
      */
-    public function embed(string $text): ?array
+    public function embed(string $text, int $timeout = 30): ?array
     {
         $apiKey = (string) config('sfx.embeddings.openai_api_key');
         if ($apiKey === '') {
@@ -19,7 +19,7 @@ class OpenAiTextEmbeddingProvider implements TextEmbeddingProviderInterface
         }
 
         $response = Http::withToken($apiKey)
-            ->timeout(30)
+            ->timeout($timeout)
             ->acceptJson()
             ->post(rtrim((string) config('sfx.embeddings.openai_base_url'), '/').'/embeddings', [
                 'model' => config('sfx.embeddings.model'),

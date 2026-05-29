@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Sfx;
 
+use App\Services\Sfx\Interfaces\TextEmbeddingProviderInterface;
+use RuntimeException;
+
 class ListSfxLibraryTest extends SfxTestCase
 {
     public function test_requires_token(): void
@@ -166,6 +169,33 @@ class ListSfxLibraryTest extends SfxTestCase
             ->assertJsonMissingPath('data.0.original_storage_key');
 
         $this->assertArrayNotHasKey('original_url', $response->json('data.0'));
+    }
+
+    public function test_response_has_standard_envelope(): void
+    {
+        $this->createAsset('sfx_one');
+
+        $this->getJson('/api/sfx/library')
+            ->assertOk()
+            ->assertJsonPath('status', 200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('meta.last_page', 1);
+    }
+
+    public function test_semantic_search_falls_back_to_text_when_embedding_provider_throws(): void
+    {
+        $this->mock(TextEmbeddingProviderInterface::class, function ($mock): void {
+            $mock->shouldReceive('embed')->andThrow(new RuntimeException('OpenAI unavailable'));
+        });
+
+        $this->createAsset('sfx_rain', ['title_pt' => 'Chuva forte no telhado']);
+        $this->createAsset('sfx_door', ['title_pt' => 'Porta abrindo']);
+
+        $this->getJson('/api/sfx/library?q=chuva&search_mode=semantic')
+            ->assertOk()
+            ->assertJsonPath('status', 200)
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', 'sfx_rain');
     }
 
     public function test_throttles_library_requests(): void

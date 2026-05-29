@@ -26,6 +26,8 @@ class SfxLibraryAssetResource extends JsonResource
             'preview_mp3_url' => $this->permanentUrl($this->preview_mp3_storage_key),
             'preview_ogg_url' => $this->permanentUrl($this->preview_ogg_storage_key),
             'waveform_json_url' => $this->permanentUrl($this->waveform_storage_key),
+            'source' => $this->source,
+            'license' => $this->license,
         ];
     }
 

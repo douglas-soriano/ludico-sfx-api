@@ -8,6 +8,7 @@ use App\Services\Sfx\Interfaces\SfxLibrarySearchInterface;
 use App\Services\Sfx\Interfaces\TextEmbeddingProviderInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class SfxLibrarySearch implements SfxLibrarySearchInterface
@@ -85,13 +86,17 @@ class SfxLibrarySearch implements SfxLibrarySearchInterface
 
     private function applySemanticSearch(Builder $query, string $searchTerm, bool $includeTextFallback): void
     {
-        $embedding = $this->embeddingProvider->embed($searchTerm);
+        try {
+            $embedding = $this->queryEmbedding($searchTerm);
+        } catch (\Throwable) {
+            // Embedding provider unavailable; degrade to text search transparently.
+            $this->applyTextSearch(query: $query, searchTerm: $searchTerm);
+
+            return;
+        }
 
         if ($embedding === null) {
-            $this->applyTextSearch(
-                query: $query,
-                searchTerm: $searchTerm,
-            );
+            $this->applyTextSearch(query: $query, searchTerm: $searchTerm);
 
             return;
         }
@@ -116,5 +121,16 @@ class SfxLibrarySearch implements SfxLibrarySearchInterface
 
         $query->whereNotNull('embedding_vector')
             ->orderByRaw('embedding_vector <=> ?::vector', [$vector]);
+    }
+
+    private function queryEmbedding(string $searchTerm): ?array
+    {
+        $cacheKey = 'sfx:qemb:'.sha1(config('sfx.embeddings.model').':'.$searchTerm);
+
+        return Cache::remember(
+            $cacheKey,
+            now()->addDays(7),
+            fn () => $this->embeddingProvider->embed($searchTerm, timeout: 5),
+        );
     }
 }

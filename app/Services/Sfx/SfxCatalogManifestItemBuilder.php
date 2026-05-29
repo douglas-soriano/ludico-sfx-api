@@ -19,6 +19,8 @@ class SfxCatalogManifestItemBuilder implements SfxCatalogManifestItemBuilderInte
         'duration_seconds',
         'intensity',
         'embedding_text_pt',
+        'source',
+        'license',
         'filename',
         'folder',
         'current_category',

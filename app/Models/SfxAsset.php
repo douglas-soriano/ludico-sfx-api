@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
     'duration_seconds',
     'intensity',
     'embedding_text_pt',
+    'embedding_text_hash',
     'embedding_vector',
     'filename',
     'folder',
@@ -47,6 +48,8 @@ use Illuminate\Database\Eloquent\Model;
     'original_upload_eligible',
     'original_skip_reason',
     'max_original_size_bytes',
+    'source',
+    'license',
 ])]
 class SfxAsset extends Model
 {

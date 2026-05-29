@@ -23,6 +23,8 @@ class SfxManifestImporter implements SfxManifestImporterInterface
         'duration_seconds',
         'intensity',
         'embedding_text_pt',
+        'source',
+        'license',
         'filename',
         'folder',
         'current_category',
@@ -109,6 +111,12 @@ class SfxManifestImporter implements SfxManifestImporterInterface
 
                     $summary['imported']++;
                 } elseif ($force || $this->hasChanges($asset, $data)) {
+                    // When embedding text changes, the stored vector is stale; null it so
+                    // the next embed batch recomputes it for the updated content.
+                    if ($asset->embedding_text_hash !== ($data['embedding_text_hash'] ?? null)) {
+                        $data['embedding_vector'] = null;
+                    }
+
                     if (! $dryRun) {
                         $asset->fill($data);
                         $asset->save();
@@ -206,6 +214,9 @@ class SfxManifestImporter implements SfxManifestImporterInterface
         }
 
         $data['external_id'] = $externalId;
+
+        $embeddingText = (string) ($data['embedding_text_pt'] ?? '');
+        $data['embedding_text_hash'] = $embeddingText !== '' ? hash('sha256', $embeddingText) : null;
 
         return $data;
     }
